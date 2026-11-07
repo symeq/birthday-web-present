@@ -1,23 +1,53 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useMemo, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { AppShell } from "@/components/channel/AppShell";
+import { ChannelHeader } from "@/components/channel/ChannelHeader";
+import { ChannelTabs, type ChannelTab } from "@/components/channel/ChannelTabs";
+import { SortChips } from "@/components/channel/SortChips";
+import { VideoCard } from "@/components/channel/VideoCard";
+import { channel, videos } from "@/data/channel";
+import { sortVideos, type SortMode } from "@/lib/format";
 
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
-  component: Index,
+  head: () => ({
+    meta: [
+      { title: `${channel.name} — ${channel.siteName}` },
+      { name: "description", content: channel.description },
+      { property: "og:title", content: `${channel.name} — ${channel.siteName}` },
+      { property: "og:description", content: channel.description },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
+  component: ChannelPage,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
-function Index() {
+function ChannelPage() {
+  const [tab, setTab] = useState<ChannelTab>("Videos");
+  const [sort, setSort] = useState<SortMode>("latest");
+  const sorted = useMemo(() => sortVideos(videos, sort), [sort]);
+
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
+    <AppShell>
+      <div className="mx-auto max-w-[1284px] sm:px-6 lg:px-8">
+        <ChannelHeader channel={channel} videoCount={videos.length} />
+        <ChannelTabs active={tab} onChange={setTab} />
+        {tab === "Videos" ? (
+          <div className="mt-4 sm:mt-6">
+            <SortChips value={sort} onChange={setSort} />
+            <motion.div layout className="mt-4 grid grid-cols-1 gap-y-8 sm:mt-6 sm:grid-cols-2 sm:gap-x-4 sm:gap-y-10 lg:grid-cols-3">
+              <AnimatePresence>
+                {sorted.map((v) => <VideoCard key={v.id} video={v} />)}
+              </AnimatePresence>
+            </motion.div>
+          </div>
+        ) : (
+          <div className="py-20 text-center text-muted-foreground">
+            <p className="text-base">This channel doesn't have any {tab.toLowerCase()} content yet.</p>
+          </div>
+        )}
+      </div>
+    </AppShell>
   );
 }
