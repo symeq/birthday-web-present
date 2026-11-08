@@ -1,8 +1,11 @@
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { ArrowLeft } from "lucide-react";
+import { createFileRoute, notFound } from "@tanstack/react-router";
+import { useCallback, useEffect, useState } from "react";
 import { AppShell } from "@/components/channel/AppShell";
-import { getVideo } from "@/data/channel";
-import { formatCount, timeAgo } from "@/lib/format";
+import { MediaViewer } from "@/components/watch/MediaViewer";
+import { MusicPlayer } from "@/components/watch/MusicPlayer";
+import { CompletionNote, FrameCaption, PoemBlock, UpNextList, VideoDetails } from "@/components/watch/WatchParts";
+import { channel, getVideo, videos } from "@/data/channel";
+import { stepFrame } from "@/lib/frames";
 
 export const Route = createFileRoute("/watch/$videoId")({
   loader: ({ params }) => {
@@ -11,7 +14,7 @@ export const Route = createFileRoute("/watch/$videoId")({
     return { video };
   },
   head: ({ loaderData }) => {
-    const title = loaderData ? loaderData.video.title : "Memory unavailable";
+    const title = loaderData ? `${loaderData.video.title} — ${channel.name}` : "Memory unavailable";
     const desc = loaderData ? loaderData.video.description : "This memory could not be found.";
     return {
       meta: [
@@ -21,6 +24,7 @@ export const Route = createFileRoute("/watch/$videoId")({
         { property: "og:description", content: desc },
         { property: "og:type", content: "video.other" },
         { name: "twitter:card", content: "summary_large_image" },
+        ...(loaderData ? [] : [{ name: "robots", content: "noindex" }]),
       ],
     };
   },
@@ -29,23 +33,48 @@ export const Route = createFileRoute("/watch/$videoId")({
 
 function WatchPage() {
   const { video } = Route.useLoaderData();
+  const [index, setIndex] = useState(0);
+  const [direction, setDirection] = useState(1);
+  const total = video.mediaFrames.length;
+
+  useEffect(() => { setIndex(0); setDirection(1); }, [video.id]);
+
+  const onStep = useCallback((d: number) => {
+    setDirection(d);
+    setIndex((i) => stepFrame(i, d, total));
+  }, [total]);
+  const onSelect = useCallback((i: number) => {
+    setIndex((cur) => { setDirection(i >= cur ? 1 : -1); return i; });
+  }, []);
+
+  const frame = video.mediaFrames[index];
+  const pos = videos.findIndex((v) => v.id === video.id);
+  const next = videos[(pos + 1) % videos.length];
+  const others = videos.filter((v) => v.id !== video.id);
+
   return (
     <AppShell>
-      <div className="mx-auto max-w-5xl sm:px-6 sm:pt-6">
-        <div className="relative aspect-video overflow-hidden bg-muted sm:rounded-xl">
-          <img src={video.thumbnailUrl} alt={video.title} className="h-full w-full object-cover opacity-40" />
-          <div className="absolute inset-0 grid place-items-center p-6 text-center">
-            <p className="text-lg font-medium">This memory is coming soon</p>
-          </div>
+      <div className="mx-auto grid max-w-[1720px] gap-6 sm:px-6 sm:pt-6 lg:grid-cols-[minmax(0,1fr)_402px]">
+        <div className="min-w-0">
+          <MediaViewer frames={video.mediaFrames} index={index} direction={direction} onStep={onStep} onSelect={onSelect} />
+          {frame && <FrameCaption frame={frame} />}
+          {index === total - 1 && <CompletionNote next={next} />}
+
+          {video.music && (
+            <div className="mt-3 sm:mt-4 lg:hidden">
+              <div className="sm:hidden"><MusicPlayer key={video.id} music={video.music} compact /></div>
+              <div className="hidden sm:block"><MusicPlayer key={video.id} music={video.music} /></div>
+            </div>
+          )}
+
+          <VideoDetails video={video} avatarUrl={channel.avatarUrl} channelName={channel.name} />
+          {video.poem && <PoemBlock poem={video.poem} />}
         </div>
-        <div className="px-4 sm:px-0">
-          <h1 className="mt-4 text-xl font-bold">{video.title}</h1>
-          <p className="mt-1 text-sm text-muted-foreground">{formatCount(video.views)} views · {timeAgo(video.uploadedAt)}</p>
-          <p className="mt-4 rounded-xl bg-chip p-3 text-sm">{video.description}</p>
-          <Link to="/" className="mt-6 inline-flex h-9 items-center gap-2 rounded-full bg-chip px-4 text-sm font-medium hover:bg-chip-hover">
-            <ArrowLeft className="h-4 w-4" /> Back to channel
-          </Link>
-        </div>
+
+        <aside className="flex flex-col gap-6 pb-8">
+          {video.music && <div className="hidden lg:block"><MusicPlayer key={video.id} music={video.music} /></div>}
+          <UpNextList items={others} />
+        </aside>
       </div>
     </AppShell>
   );
