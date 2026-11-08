@@ -32,7 +32,7 @@ function Logo() {
   );
 }
 
-function SidebarRow({ item, active, mini, onClick }: { item: NavItem; active?: boolean; mini?: boolean; onClick?: () => void }) {
+function SidebarRow({ item, active, mini, onClick }: { item: NavItem; active?: boolean | undefined; mini?: boolean | undefined; onClick?: (() => void) | undefined }) {
   const cls = cn(
     "flex w-full items-center rounded-lg text-sm hover:bg-chip",
     mini ? "flex-col gap-1.5 py-4 text-[10px]" : "h-10 gap-6 px-3",
@@ -51,7 +51,7 @@ function SidebarRow({ item, active, mini, onClick }: { item: NavItem; active?: b
   );
 }
 
-function FullNav({ onNavigate }: { onNavigate?: () => void }) {
+function FullNav({ onNavigate }: { onNavigate?: (() => void) | undefined }) {
   return (
     <nav className="flex flex-col px-3 py-3">
       {mainNav.map((i, n) => <SidebarRow key={i.label} item={i} active={n === 0} onClick={onNavigate} />)}

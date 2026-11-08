@@ -9,10 +9,10 @@ describe("video sorting", () => {
     ]);
   });
   it("Popular puts the most viewed first", () => {
-    expect(sortVideos(videos, "popular")[0].id).toBe("beach-memories");
+    expect(sortVideos(videos, "popular")[0]?.id).toBe("beach-memories");
   });
   it("Oldest puts the earliest upload first", () => {
-    expect(sortVideos(videos, "oldest")[0].id).toBe("food-adventures");
+    expect(sortVideos(videos, "oldest")[0]?.id).toBe("food-adventures");
   });
   it("always shows exactly four videos", () => {
     expect(videos).toHaveLength(4);
