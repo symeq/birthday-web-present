@@ -3,13 +3,15 @@
 A dark admin area at `/admin` where you can edit everything on the site. The channel page and memory pages stay exactly as they are, but they now read from your edited content, so changes show up straight away.
 
 ## How saving works (until Phase 4)
-- Edits save in this browser, so they survive a refresh. They are not visible on other devices yet.
-- **Uploaded photos:**
-  - Small ones (under about 1.5 MB) are kept with your edits.
-  - Large photos, videos and music last until the page is closed.
-  - Each upload shows a "Temporary until Phase 4" tag.
+- Text, settings and small details save in this browser, so they survive a refresh. They are not visible on other devices yet.
+- **Uploaded photos** are stored in the browser's larger file storage, so they survive a refresh with no size squeeze.
+- **Uploaded videos and music** last only until the page is closed.
+- Every upload shows a "Temporary until Phase 4" tag.
+- **After a refresh:** any video or music that has expired shows a friendly "This file needs to be uploaded again" warning, in the admin and quietly on the public page. Broken links are flagged too.
 - Pasted links (URLs) are kept permanently.
 - "Reset to original" buttons are available per section, plus one that resets everything. Each asks you to confirm first.
+- A reset also clears the uploaded files that belonged to that section, so nothing stale is left behind.
+- The four video IDs are fixed. They can't be deleted or renamed.
 
 ## Sidebar (collapsible; becomes a drawer on phones)
 Overview · Channel Profile · Video Management · Media Library · Poems & Captions · Music Library · Website Settings · Preview Website · Return to Channel
@@ -72,7 +74,15 @@ Saving shows a small toast confirmation. Deleting or resetting asks you to confi
 - Changes to public pages:
   - `index.tsx`, `watch.$videoId.tsx` and `AppShell` read from the store hook instead of importing the data directly. The UI components stay unchanged and still take props.
   - The watch loader only checks that the id is one of the four fixed ids.
-- New `src/lib/media-upload.ts`: images under 1.5 MB become data URLs; anything else becomes `URL.createObjectURL`, flagged `temporary: true` in the frame's or image's metadata.
+- Media references:
+  - Each one is stored as `src` plus optional `{ kind: "url" | "idb" | "blob", key?, temporary? }`
+  - New `src/lib/media-store.ts`:
+    - Image files go into IndexedDB (key `img:<uuid>`) and are turned back into object URLs on load
+    - Videos and audio use session-only blob URLs (`kind: "blob"`)
+    - After a reload those blob references are marked expired, and the UI shows the re-upload warning
+  - A `useMediaStatus` hook checks pasted URLs on load (by trying to load the image, video or audio) and flags any that fail
+  - Resetting or removing an item deletes its IndexedDB entries
+- Video ids are a fixed `const` tuple; the reducer ignores any id change or deletion.
 - Admin routes:
   - `src/routes/admin.tsx` is the layout: shadcn Sidebar plus Outlet, with the Toaster mounted in the root
   - Child pages: `admin.index.tsx`, `admin.profile.tsx`, `admin.videos.tsx`, `admin.media.tsx`, `admin.poems.tsx`, `admin.music.tsx`, `admin.settings.tsx`
