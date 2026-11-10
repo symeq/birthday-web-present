@@ -54,7 +54,9 @@ export function MediaViewer({ frames, index, direction, onStep, onSelect }: Prop
           transition={{ duration: 0.35, ease: "easeOut" }}
           className="absolute inset-0"
         >
-          {frame.type === "video" ? (
+          {!frame.src ? (
+            <div className="grid h-full w-full place-items-center p-6 text-center text-sm text-muted-foreground">This moment is being updated — check back soon.</div>
+          ) : frame.type === "video" ? (
             <video key={frame.src} src={frame.src} controls playsInline preload="metadata" className="h-full w-full bg-search object-contain" aria-label={frame.caption} />
           ) : (
             <img src={frame.src} alt={frame.caption} className="h-full w-full object-cover" />

@@ -1,10 +1,10 @@
 import { useState, type ReactNode } from "react";
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import {
   Menu, Search, Bell, Home, Zap, Clapperboard, UserRound, SquarePlay,
   History, ListVideo, Clock, ThumbsUp, ChevronRight, X, ArrowLeft, type LucideIcon,
 } from "lucide-react";
-import { channel } from "@/data/channel";
+import { useContent, useContentStore } from "@/store/content-store";
 import { cn } from "@/lib/utils";
 
 type NavItem = { label: string; icon: LucideIcon; to?: "/" };
@@ -22,6 +22,7 @@ const youNav: NavItem[] = [
 ];
 
 function Logo() {
+  const { channel } = useContent();
   return (
     <Link to="/" className="flex shrink-0 items-center gap-1.5 px-2" aria-label={channel.siteName}>
       <span className="grid h-6 w-8 place-items-center rounded-md bg-brand">
@@ -65,6 +66,7 @@ function FullNav({ onNavigate }: { onNavigate?: (() => void) | undefined }) {
 }
 
 export function AppShell({ children }: { children: ReactNode }) {
+  const { channel } = useContent();
   const [collapsed, setCollapsed] = useState(false);
   const [drawer, setDrawer] = useState(false);
   const [mobileSearch, setMobileSearch] = useState(false);
@@ -76,6 +78,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="min-h-screen bg-background">
+      <PreviewBar />
       {/* Top bar */}
       <header className="sticky top-0 z-40 flex h-14 items-center justify-between gap-2 bg-background px-2 sm:px-4">
         {mobileSearch ? (
@@ -142,6 +145,24 @@ export function AppShell({ children }: { children: ReactNode }) {
           </button>
         ))}
       </nav>
+    </div>
+  );
+}
+
+function PreviewBar() {
+  const { previewMode, setPreviewMode } = useContentStore();
+  const navigate = useNavigate();
+  if (!previewMode) return null;
+  return (
+    <div className="sticky top-0 z-50 flex h-9 items-center justify-center gap-3 bg-chip text-xs sm:text-sm">
+      <span className="text-muted-foreground">Previewing your edits</span>
+      <button
+        type="button"
+        onClick={() => { setPreviewMode(false); void navigate({ to: "/admin" }); }}
+        className="inline-flex items-center gap-1 rounded-full bg-primary px-3 py-0.5 font-medium text-primary-foreground"
+      >
+        <ArrowLeft className="h-3.5 w-3.5" /> Back to Admin
+      </button>
     </div>
   );
 }

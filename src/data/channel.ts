@@ -212,3 +212,35 @@ export const videos: Video[] = [
 ];
 
 export const getVideo = (id: string) => videos.find((v) => v.id === id);
+
+/** Fixed memory ids — the admin can edit content but never add, delete or rename these. */
+export const VIDEO_IDS = ["food-adventures", "favourite-person", "beach-memories", "happy-birthday"] as const;
+export type VideoId = (typeof VIDEO_IDS)[number];
+export const isVideoId = (id: string): id is VideoId => (VIDEO_IDS as readonly string[]).includes(id);
+
+/** Settings used by later phases (PIN gate, final question). Not secure until Phase 4. */
+export type SiteSettings = {
+  websiteTitle: string;
+  birthdayPin: string;
+  adminPasswordPlaceholder: string;
+  finalQuestion: string;
+  yesText: string;
+  noText: string;
+  noAttempts: number;
+  noAttemptMessages: string[];
+  yesMessage: string;
+  noConfirmMessage: string;
+};
+
+export const defaultSettings: SiteSettings = {
+  websiteTitle: "Our Little World",
+  birthdayPin: "0000",
+  adminPasswordPlaceholder: "",
+  finalQuestion: "Will you stay subscribed to me forever?",
+  yesText: "Yes, forever",
+  noText: "No",
+  noAttempts: 3,
+  noAttemptMessages: ["Are you sure?", "Really really sure?", "Think about the snacks…"],
+  yesMessage: "Best decision ever. Happy birthday, my love!",
+  noConfirmMessage: "Nice try — the No button is just for show.",
+};

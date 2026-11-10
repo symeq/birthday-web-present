@@ -6,16 +6,17 @@ import { ChannelHeader } from "@/components/channel/ChannelHeader";
 import { ChannelTabs, type ChannelTab } from "@/components/channel/ChannelTabs";
 import { SortChips } from "@/components/channel/SortChips";
 import { VideoCard } from "@/components/channel/VideoCard";
-import { channel, videos } from "@/data/channel";
+import { channel as defaultChannel } from "@/data/channel";
+import { useContent } from "@/store/content-store";
 import { sortVideos, type SortMode } from "@/lib/format";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: `${channel.name} — ${channel.siteName}` },
-      { name: "description", content: channel.description },
-      { property: "og:title", content: `${channel.name} — ${channel.siteName}` },
-      { property: "og:description", content: channel.description },
+      { title: `${defaultChannel.name} — ${defaultChannel.siteName}` },
+      { name: "description", content: defaultChannel.description },
+      { property: "og:title", content: `${defaultChannel.name} — ${defaultChannel.siteName}` },
+      { property: "og:description", content: defaultChannel.description },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -24,9 +25,10 @@ export const Route = createFileRoute("/")({
 });
 
 function ChannelPage() {
+  const { channel, videos } = useContent();
   const [tab, setTab] = useState<ChannelTab>("Videos");
   const [sort, setSort] = useState<SortMode>("latest");
-  const sorted = useMemo(() => sortVideos(videos, sort), [sort]);
+  const sorted = useMemo(() => sortVideos(videos, sort), [sort, videos]);
 
   return (
     <AppShell>

@@ -4,7 +4,8 @@ import { AppShell } from "@/components/channel/AppShell";
 import { MediaViewer } from "@/components/watch/MediaViewer";
 import { MusicPlayer } from "@/components/watch/MusicPlayer";
 import { CompletionNote, FrameCaption, PoemBlock, UpNextList, VideoDetails } from "@/components/watch/WatchParts";
-import { channel, getVideo, videos } from "@/data/channel";
+import { channel, getVideo } from "@/data/channel";
+import { useContent } from "@/store/content-store";
 import { stepFrame } from "@/lib/frames";
 
 export const Route = createFileRoute("/watch/$videoId")({
@@ -32,8 +33,12 @@ export const Route = createFileRoute("/watch/$videoId")({
 });
 
 function WatchPage() {
-  const { video } = Route.useLoaderData();
+  const { video: fallback } = Route.useLoaderData();
+  const { channel: liveChannel, videos } = useContent();
+  const video = videos.find((v) => v.id === fallback.id) ?? fallback;
   const [index, setIndex] = useState(0);
+  const lastIndex = Math.max(0, video.mediaFrames.length - 1);
+  useEffect(() => { setIndex((i) => Math.min(i, lastIndex)); }, [lastIndex]);
   const [direction, setDirection] = useState(1);
   const total = video.mediaFrames.length;
 
@@ -67,7 +72,7 @@ function WatchPage() {
             </div>
           )}
 
-          <VideoDetails video={video} avatarUrl={channel.avatarUrl} channelName={channel.name} />
+          <VideoDetails video={video} avatarUrl={liveChannel.avatarUrl} channelName={liveChannel.name} />
           {video.poem && <PoemBlock poem={video.poem} />}
         </div>
 

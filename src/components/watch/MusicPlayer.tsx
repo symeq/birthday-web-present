@@ -4,8 +4,8 @@ import { useAudioPlayer } from "@/hooks/use-audio-player";
 import { cn } from "@/lib/utils";
 
 export function MusicPlayer({ music, compact }: { music: Music; compact?: boolean }) {
-  const { playing, volume, progress, toggle, setVolume, seek } = useAudioPlayer(music.enabled ? music.src : undefined);
-  if (!music.enabled) return null;
+  const { playing, volume, progress, toggle, setVolume, seek } = useAudioPlayer(music.enabled && music.src ? music.src : undefined);
+  if (!music.enabled || !music.src) return null;
   const VolIcon = volume === 0 ? VolumeX : volume < 0.5 ? Volume1 : Volume2;
 
   return (
