@@ -77,8 +77,7 @@ function CaptionRow({ videoId, frame, index }: { videoId: string; frame: MediaFr
       className="grid gap-3 border-b pb-4 last:border-0 last:pb-0 sm:grid-cols-[96px_minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-end"
       onSubmit={(e) => {
         e.preventDefault();
-        dispatch({ type: "updateFrame", videoId, frameId: frame.id, patch: desc ? { caption, description: desc } : { caption } });
-        if (!desc && frame.description) dispatch({ type: "updateFrame", videoId, frameId: frame.id, patch: JSON.parse(JSON.stringify({ description: undefined })) as Partial<MediaFrame> });
+        dispatch({ type: "updateFrame", videoId, frameId: frame.id, patch: { caption, description: desc } });
         toast.success(`Frame ${index + 1} saved`);
       }}
     >

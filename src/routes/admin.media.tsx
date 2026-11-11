@@ -78,10 +78,7 @@ function FrameRow({ videoId, frame, index, total }: { videoId: string; frame: Me
         className="grid content-start gap-3 sm:grid-cols-2"
         onSubmit={(e) => {
           e.preventDefault();
-          const patch: Partial<MediaFrame> = { caption: f.caption };
-          patch.date = f.date || undefined;
-          patch.description = f.description || undefined;
-          dispatch({ type: "updateFrame", videoId, frameId: frame.id, patch: JSON.parse(JSON.stringify(patch)) as Partial<MediaFrame> });
+          dispatch({ type: "updateFrame", videoId, frameId: frame.id, patch: { caption: f.caption, date: f.date, description: f.description } });
           toast.success("Frame saved");
         }}
       >

@@ -81,7 +81,14 @@ export function contentReducer(state: ContentState, action: Action): ContentStat
     case "updateFrame":
       return mapVideo(state, action.videoId, (v) => ({
         ...v,
-        mediaFrames: v.mediaFrames.map((f) => (f.id === action.frameId ? { ...f, ...action.patch } : f)),
+        mediaFrames: v.mediaFrames.map((f) => {
+          if (f.id !== action.frameId) return f;
+          const next: MediaFrame = { ...f, ...action.patch };
+          // empty optional fields are removed rather than stored as ""
+          if (!next.date) delete next.date;
+          if (!next.description) delete next.description;
+          return next;
+        }),
       }));
     case "removeFrame":
       return mapVideo(state, action.videoId, (v) => ({ ...v, mediaFrames: v.mediaFrames.filter((f) => f.id !== action.frameId) }));

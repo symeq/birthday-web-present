@@ -109,7 +109,7 @@ export function MediaPreview({ src, kind, className }: { src: string; kind: "ima
   );
 }
 
-function Empty({ text, className, warn, loading }: { text: string; className?: string; warn?: boolean; loading?: boolean }) {
+function Empty({ text, className, warn, loading }: { text: string; className?: string | undefined; warn?: boolean; loading?: boolean }) {
   return (
     <div className={cn("grid aspect-video place-items-center rounded-lg border border-dashed p-3 text-center text-xs", warn ? "border-destructive/60 text-destructive" : "text-muted-foreground", className)}>
       <span className="flex flex-col items-center gap-1.5">
