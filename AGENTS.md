@@ -30,3 +30,4 @@ use the editor.
 <!-- LOVABLE:END -->
 
 - All channel/video content and image URLs live in src/data/channel.ts; UI components receive data via props so a future admin/backend can replace the source.
+- Editable content lives in src/store (reducer + ContentProvider); public pages read useContent(), admin edits raw state. Defaults come from src/data/channel.ts. Uploaded images go to IndexedDB ("idb:" srcs), video/audio uploads are session blob URLs until a real storage backend exists.
